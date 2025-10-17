@@ -58,3 +58,123 @@ body {
 .markdown-body ol {
   margin: 0.5rem 0 0.5rem 1.25rem;
 }
+
+/* Product gallery styles */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+}
+.product-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  cursor: pointer;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #f8f9fa;
+}
+.product-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.35rem 0.5rem;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.product-overlay small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.95;
+}
+
+/* Image modal styles (native implementation) */
+.image-modal {
+  position: fixed;
+  inset: 0;
+  display: none; /* toggled by JS */
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+.image-modal.show {
+  display: flex;
+}
+.image-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+}
+.image-modal-content {
+  position: relative;
+  max-width: 92vw;
+  max-height: 92vh;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  padding: 0.5rem;
+}
+.image-modal-body {
+  background: #fff;
+  padding: 0.5rem;
+  border-radius: 8px;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.image-modal-body img {
+  max-width: calc(90vw - 2rem);
+  max-height: calc(80vh - 4rem);
+  width: auto;
+  height: auto;
+  display: block;
+}
+.image-modal-caption {
+  margin-top: 0.5rem;
+  color: #222;
+  text-align: center;
+  font-weight: 600;
+}
+.image-modal-close {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 3;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+@media (max-width: 576px) {
+  .product-overlay { font-size: 0.85rem; }
+  .image-modal-body img { max-width: calc(94vw - 2rem); max-height: calc(70vh - 4rem); }
+}

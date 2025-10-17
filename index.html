@@ -71,9 +71,34 @@
           </div>
         </div>
 
+        <!-- Product Gallery Card (NEW) -->
+        <div class="card shadow-sm mt-4">
+          <div class="card-body">
+            <h5 class="card-title">Product Gallery</h5>
+            <p class="card-text">Images loaded from attachments. Click an image to view full size.</p>
+
+            <div id="product-gallery" class="product-grid" aria-live="polite">
+              <!-- Gallery items will be injected here by script.js -->
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </main>
+
+  <!-- Image Modal (native JS implementation) -->
+  <div id="image-modal" class="image-modal" aria-hidden="true">
+    <div class="image-modal-backdrop" data-close="true"></div>
+    <div class="image-modal-content" role="dialog" aria-modal="true" aria-label="Image preview">
+      <button class="image-modal-close" id="image-modal-close" aria-label="Close image">&times;</button>
+      <div class="image-modal-body">
+        <img id="image-modal-img" src="" alt="Full size product image">
+        <div id="image-modal-caption" class="image-modal-caption"></div>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer mt-5 py-3 bg-light">
     <div class="container text-center small text-muted">&copy; Automated Report</div>

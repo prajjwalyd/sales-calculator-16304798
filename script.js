@@ -339,4 +339,115 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ghForm) console.warn('GitHub form element #github-user-16304798 not found');
   }
 
+  // ------------------------
+  // Product gallery feature
+  // ------------------------
+  // Products map to attachment filenames (these files exist in repo root)
+  const products = [
+    { file: './laptop.png', name: 'Laptop' },
+    { file: './mouse.png', name: 'Mouse' },
+    { file: './keyboard.png', name: 'Keyboard' }
+  ];
+
+  const galleryEl = document.getElementById('product-gallery');
+  const modalEl = document.getElementById('image-modal');
+  const modalImg = document.getElementById('image-modal-img');
+  const modalCaption = document.getElementById('image-modal-caption');
+  const modalCloseBtn = document.getElementById('image-modal-close');
+
+  function buildGallery() {
+    if (!galleryEl) return;
+    galleryEl.innerHTML = ''; // clear
+
+    products.forEach((p, idx) => {
+      const item = document.createElement('div');
+      item.className = 'product-item';
+      item.setAttribute('role', 'button');
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('data-src', p.file);
+      item.setAttribute('data-name', p.name);
+
+      const img = document.createElement('img');
+      img.src = p.file;
+      img.alt = p.name;
+      img.loading = 'lazy';
+
+      // overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'product-overlay';
+      overlay.innerHTML = '<small>' + escapeHtml(p.name) + '</small>';
+
+      // click handler
+      function openHandler(ev) {
+        ev.preventDefault();
+        showImageModal(p.file, p.name);
+      }
+
+      item.addEventListener('click', openHandler);
+      item.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          showImageModal(p.file, p.name);
+        }
+      });
+
+      // handle image load error gracefully
+      img.addEventListener('error', () => {
+        img.alt = p.name + ' (image failed to load)';
+        img.style.objectFit = 'contain';
+      });
+
+      item.appendChild(img);
+      item.appendChild(overlay);
+      galleryEl.appendChild(item);
+    });
+  }
+
+  function showImageModal(src, caption) {
+    if (!modalEl || !modalImg || !modalCaption) return;
+    modalImg.src = src;
+    modalImg.alt = caption || 'Image';
+    modalCaption.textContent = caption || '';
+    modalEl.classList.add('show');
+    modalEl.setAttribute('aria-hidden', 'false');
+
+    // trap focus to close button for simplicity
+    setTimeout(() => modalCloseBtn && modalCloseBtn.focus(), 50);
+
+    // attach key listener
+    document.addEventListener('keydown', handleModalKeydown);
+  }
+
+  function closeImageModal() {
+    if (!modalEl) return;
+    modalEl.classList.remove('show');
+    modalEl.setAttribute('aria-hidden', 'true');
+    // clear src to free memory
+    if (modalImg) modalImg.src = '';
+    document.removeEventListener('keydown', handleModalKeydown);
+  }
+
+  function handleModalKeydown(ev) {
+    if (ev.key === 'Escape') {
+      closeImageModal();
+    }
+  }
+
+  // click on backdrop should close
+  if (modalEl) {
+    modalEl.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (target && target.getAttribute && target.getAttribute('data-close') === 'true') {
+        closeImageModal();
+      }
+    });
+  }
+
+  if (modalCloseBtn) {
+    modalCloseBtn.addEventListener('click', (ev) => { ev.preventDefault(); closeImageModal(); });
+  }
+
+  // initialize gallery
+  buildGallery();
+
 });
