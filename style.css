@@ -1,0 +1,14 @@
+/* Custom styling to complement Bootstrap */
+body {
+  background-color: #f8f9fa;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.card-title {
+  margin-bottom: 0.5rem;
+}
+#total-sales {
+  font-weight: 700;
+}
+#error-container .alert {
+  margin-bottom: 0;
+}
