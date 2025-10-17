@@ -232,4 +232,111 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadAndCompute();
   loadMarkdown();
+
+  // ------------------------
+  // GitHub user lookup feature
+  // ------------------------
+  const ghForm = document.getElementById('github-user-16304798');
+  const ghInput = document.getElementById('github-username-16304798');
+  const ghFeedback = document.getElementById('github-feedback-16304798');
+  const ghCreatedAt = document.getElementById('github-created-at');
+  const ghSubmitBtn = document.getElementById('github-submit-16304798');
+
+  // Helper: validate username according to GitHub rules (basic)
+  function validateGithubUsername(name) {
+    if (!name) return { ok: false, msg: 'Username is required.' };
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return { ok: false, msg: 'Username is required.' };
+    if (trimmed.length > 39) return { ok: false, msg: 'Username must be 39 characters or less.' };
+    // Allowed: alphanumeric or hyphens; cannot begin or end with hyphen; no consecutive hyphens enforcement omitted for simplicity
+    if (!/^[a-zA-Z0-9-]+$/.test(trimmed)) return { ok: false, msg: 'Username may only contain letters, numbers, and hyphens.' };
+    if (/^-|-$/.test(trimmed)) return { ok: false, msg: 'Username cannot begin or end with a hyphen.' };
+    return { ok: true, value: trimmed };
+  }
+
+  function setFeedback(message, type = 'info') {
+    if (!ghFeedback) return;
+    if (!message) {
+      ghFeedback.innerHTML = '';
+      return;
+    }
+    const cls = type === 'error' ? 'alert-danger' : (type === 'success' ? 'alert-success' : 'alert-info');
+    ghFeedback.innerHTML = '<div class="alert ' + cls + ' p-2 mb-1" role="alert">' + escapeHtml(String(message)) + '</div>';
+  }
+
+  function formatDateYYYYMMDD(isoString) {
+    try {
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return null;
+      // Use toISOString and slice
+      return d.toISOString().slice(0, 10);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  if (ghForm && ghInput && ghCreatedAt && ghSubmitBtn) {
+    ghForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      setFeedback('');
+      ghCreatedAt.textContent = '—';
+
+      const raw = ghInput.value || '';
+      const v = validateGithubUsername(raw);
+      if (!v.ok) {
+        setFeedback(v.msg, 'error');
+        return;
+      }
+
+      const username = v.value;
+      // UI state
+      ghSubmitBtn.disabled = true;
+      setFeedback('Looking up user "' + username + '"...');
+
+      const url = 'https://api.github.com/users/' + encodeURIComponent(username);
+      try {
+        const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (res.status === 404) {
+          setFeedback('User not found.', 'error');
+          ghCreatedAt.textContent = 'Not found';
+          return;
+        }
+        if (!res.ok) {
+          // try parse body for a message
+          let bodyText = '';
+          try { const j = await res.json(); bodyText = j && j.message ? (': ' + j.message) : ''; } catch (e) { bodyText = ''; }
+          setFeedback('GitHub API error: ' + res.status + (bodyText || ''), 'error');
+          ghCreatedAt.textContent = 'N/A';
+          return;
+        }
+
+        const data = await res.json();
+        if (!data || !data.created_at) {
+          setFeedback('Unexpected response from GitHub API.', 'error');
+          ghCreatedAt.textContent = 'N/A';
+          return;
+        }
+
+        const formatted = formatDateYYYYMMDD(data.created_at);
+        if (!formatted) {
+          setFeedback('Could not parse creation date.', 'error');
+          ghCreatedAt.textContent = 'N/A';
+          return;
+        }
+
+        ghCreatedAt.textContent = formatted;
+        setFeedback('Found user "' + username + '".', 'success');
+      } catch (err) {
+        console.error('Fetch error for GitHub API', err);
+        setFeedback('Network error while contacting GitHub API.', 'error');
+        ghCreatedAt.textContent = 'N/A';
+      } finally {
+        ghSubmitBtn.disabled = false;
+      }
+    });
+  } else {
+    // If elements not present, just log (shouldn't happen)
+    if (!ghForm) console.warn('GitHub form element #github-user-16304798 not found');
+  }
+
 });

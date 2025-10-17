@@ -48,6 +48,29 @@
           </div>
         </div>
 
+        <!-- GitHub User Lookup Card (NEW) -->
+        <div class="card shadow-sm mt-4">
+          <div class="card-body">
+            <h5 class="card-title">GitHub User Lookup</h5>
+            <p class="card-text">Lookup a GitHub username and display the account creation date (YYYY-MM-DD).</p>
+
+            <form id="github-user-16304798" class="row g-2 align-items-center">
+              <div class="col-sm-8">
+                <label for="github-username-16304798" class="visually-hidden">GitHub username</label>
+                <input type="text" id="github-username-16304798" name="username" class="form-control" placeholder="Enter GitHub username" aria-label="GitHub username">
+              </div>
+              <div class="col-auto">
+                <button type="submit" id="github-submit-16304798" class="btn btn-primary">Lookup</button>
+              </div>
+              <div class="col-12 mt-2">
+                <div id="github-feedback-16304798" aria-live="polite"></div>
+                <p class="mb-0">Created at: <strong id="github-created-at">—</strong></p>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </main>
